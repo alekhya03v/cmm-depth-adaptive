@@ -1,0 +1,49 @@
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontColor #0F172A
+skinparam titleFontSize 18
+skinparam titleFontColor #0F172A
+skinparam arrowColor #334155
+skinparam arrowThickness 2
+skinparam roundcorner 12
+
+skinparam rectangle {
+  FontSize 12
+  BorderThickness 2
+}
+skinparam database {
+  FontSize 12
+  BorderThickness 2
+}
+
+title DAC-Merge & DAC-Budget Continual Model Merging Architecture
+
+left to right direction
+
+package "Sequential Task Stream" #EEF2FF {
+  rectangle "Pretrained CLIP-ViT\n(W_0 backbone)" as W0 #DBEAFE;line:2563EB
+  rectangle "Task Models\nT1, T2, ..., TK\n(8 / 14 / 20 tasks)" as TASKS #DBEAFE;line:2563EB
+}
+
+package "FusionBench Harness (Hydra Configs)" #F0FDF4 {
+  rectangle "CLIPModelPool\n& TaskPool" as POOL #DCFCE7;line:16A34A
+  rectangle "DACMergeForCLIP\n(depth-down alpha + scale)" as DAC #E0F2FE;line:0284C7
+  rectangle "DACBudgetForCLIP\n(per-layer / per-param\nnorm budgets)" as BUD #FCE7F3;line:DB2777
+}
+
+package "Outputs & Constant-Memory State" #FAF5FF {
+  rectangle "Single Merged Model\n(+0.0001 MB extra\nat 20 tasks)" as MERGED #F3E8FF;line:7C3AED
+  database "diagnostics.json\n& T1-T14 / F1-F10\nresults/paper/" as RES #FEF3C7;line:D97706
+}
+
+W0 --> POOL : baseline weights
+TASKS --> POOL : load 1 model\nat a time
+POOL --> DAC : sequential step t
+POOL --> BUD : grouped norm stats
+DAC --> MERGED : in-place update\n(data-free, no training)
+BUD --> MERGED : per-layer rescale
+DAC --> RES : alpha, scale, rank,\nremoved_fraction
+MERGED --> RES : ACC / BWT eval\n(multi-order)
+@enduml

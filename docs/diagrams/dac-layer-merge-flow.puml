@@ -1,0 +1,46 @@
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontColor #0F172A
+skinparam titleFontSize 18
+skinparam titleFontColor #0F172A
+skinparam arrowColor #334155
+skinparam arrowThickness 2
+skinparam roundcorner 12
+
+skinparam rectangle {
+  FontSize 12
+  BorderThickness 2
+}
+
+title Per-Layer Depth-Adaptive Orthogonal Projection Flow (merge_linear_weights)
+
+top to bottom direction
+
+rectangle "Inputs at step t, layer l\nmerged_W, pretrained_W, task_W" as IN #DBEAFE;line:2563EB
+
+rectangle "Compute Task Vectors\nprev = merged_W - pretrained_W\ntask_tv = task_W - pretrained_W" as TV #E0F2FE;line:0284C7
+
+rectangle "Normalized Layer Depth\nf = layer_idx / (num_layers - 1)\n(0.0 early -> 1.0 late)" as DEPTH #FEF3C7;line:D97706
+
+rectangle "Depth-Down Protection\nalpha(l) = alpha_first + f * (alpha_last - alpha_first)\nDefault: 0.7 -> 0.3" as ALPHA #FCE7F3;line:DB2777
+
+rectangle "Depth-Scaled Strength\ns(l) = scale_first + f * (scale_last - scale_first)\nDAC-Merge: 1.2 -> 2.4" as SCALE #FCE7F3;line:DB2777
+
+rectangle "SVD of Existing Merged Update\nu, s, v = svd(prev)\nsplit_rank = first index where cumsum(s)/sum(s) > alpha(l)" as SVD #DCFCE7;line:16A34A
+
+rectangle "Orthogonal Subspace Projection\nP = u^T @ task_tv @ v\nZero P.diag() and P[:split_rank, :split_rank]\ncleaned = (u @ P @ v^T) * s(l)" as PROJ #DCFCE7;line:16A34A
+
+rectangle "Norm-Matched Update\nnew_W = pretrained_W + (prev_lambda * prev + cleaned) / lambda_t\n(global in DAC-Merge, per-group in DAC-Budget)" as OUT #F3E8FF;line:7C3AED
+
+IN --> TV
+TV --> DEPTH
+DEPTH --> ALPHA
+DEPTH --> SCALE
+TV --> SVD
+ALPHA --> SVD
+SVD --> PROJ
+SCALE --> PROJ
+PROJ --> OUT
+@enduml

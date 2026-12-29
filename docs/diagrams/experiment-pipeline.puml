@@ -1,0 +1,45 @@
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontColor #0F172A
+skinparam titleFontSize 18
+skinparam titleFontColor #0F172A
+skinparam arrowColor #334155
+skinparam arrowThickness 2
+skinparam roundcorner 12
+
+skinparam rectangle {
+  FontSize 12
+  BorderThickness 2
+}
+skinparam database {
+  FontSize 12
+  BorderThickness 2
+}
+
+title Research Evaluation, Ablation & Artifact Generation Pipeline
+
+left to right direction
+
+package "Hydra Method Configs" #EFF6FF {
+  rectangle "Baselines\nopcm.yaml\ntask_arithmetic.yaml\nties_merging.yaml\nweight_average.yaml" as BASE #DBEAFE;line:2563EB
+  rectangle "Proposed & Variants\ndacmerge.yaml\ndacbudget.yaml\ndac3merge.yaml\ncapmerge.yaml\np2mem / symerge" as PROP #FCE7F3;line:DB2777
+}
+
+package "Benchmark Grid (Multi-Order)" #F0FDF4 {
+  rectangle "CLIP ViT Backbones\nViT-B/32 (8, 14, 20)\nViT-B/16 (8, 14, 20)\nViT-L/14 (8, 14, 20)" as GRID #DCFCE7;line:16A34A
+  rectangle "Batch Runners\nmake_jobs*.sh\nrun_baselines.sh\nqueue.sh" as RUN #E0F2FE;line:0284C7
+}
+
+package "Analysis & Artifacts" #FFFBEB {
+  rectangle "make_paper_results.py\nanalyze_flaws.py\nmeasure_memory.py\nmake_figures.py" as SCR #FEF3C7;line:D97706
+  database "Tables T1-T14\n& Figures F1-F10\n(+2.89 ACC vs OPCM,\n-0.67 to -4.11 rejected)" as ART #F3E8FF;line:7C3AED
+}
+
+BASE --> RUN
+PROP --> RUN
+RUN --> GRID
+GRID --> SCR
+SCR --> ART
+@enduml
